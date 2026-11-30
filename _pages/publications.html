@@ -1,32 +1,39 @@
 ---
-layout: archive
+layout: minimal-home
 title: "Publications"
 permalink: /publications/
-author_profile: true
+author_profile: false
 ---
+<h1 class="page-heading">Publications</h1>
 {% if site.author.googlescholar %}
-  <div class="wordwrap">You can also find my articles on <a href="{{site.author.googlescholar}}">my Google Scholar profile</a>.</div>
+<p class="page-lead">For a complete publication list, visit my <a href="{{ site.author.googlescholar }}">Google Scholar profile</a>.</p>
 {% endif %}
-{% include base_path %}
-<!-- New style rendering if publication categories are defined -->
-{% if site.publication_category %}
-  {% for category in site.publication_category  %}
-    {% assign title_shown = false %}
-    {% for post in site.publications reversed %}
-      {% if post.category != category[0] %}
-        {% continue %}
-      {% endif %}
-      {% unless title_shown %}
-        <h2>{{ category[1].title }}</h2><hr />
-        {% assign title_shown = true %}
-      {% endunless %}
-      {% include publication-card.html %}
-    {% endfor %}
-  {% endfor %}
-{% else %}
+{% for category in site.publication_category %}
+  {% assign title_shown = false %}
   {% for post in site.publications reversed %}
+    {% if post.category != category[0] %}{% continue %}{% endif %}
+    {% unless title_shown %}
+      <section class="section"><h2>{{ category[1].title }}</h2>
+      {% assign title_shown = true %}
+    {% endunless %}
+    {% assign pub_teaser = nil %}
     {% include publication-card.html %}
   {% endfor %}
-{% endif %}
-
-
+  {% if title_shown %}</section>{% endif %}
+{% endfor %}
+{% assign other_shown = false %}
+{% for post in site.publications reversed %}
+  {% assign known_category = false %}
+  {% for category in site.publication_category %}
+    {% if post.category == category[0] %}{% assign known_category = true %}{% endif %}
+  {% endfor %}
+  {% unless known_category %}
+    {% unless other_shown %}
+      <section class="section"><h2>Other Publications</h2>
+      {% assign other_shown = true %}
+    {% endunless %}
+    {% assign pub_teaser = nil %}
+    {% include publication-card.html %}
+  {% endunless %}
+{% endfor %}
+{% if other_shown %}</section>{% endif %}
